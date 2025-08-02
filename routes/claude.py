@@ -73,7 +73,8 @@ def send_prompt(session_id):
         response=response.get('result', ''),
         cost_usd=response.get('total_cost_usd', 0.0),
         duration_ms=response.get('duration_ms', 0),
-        is_error=response.get('is_error', False)
+        is_error=response.get('is_error', False),
+        model_name=response.get('model_name', 'Claude')
     )
     
     # Extract token usage if available
@@ -136,7 +137,8 @@ def api_send_prompt():
         response=response.get('result', ''),
         cost_usd=response.get('total_cost_usd', 0.0),
         duration_ms=response.get('duration_ms', 0),
-        is_error=response.get('is_error', False)
+        is_error=response.get('is_error', False),
+        model_name=response.get('model_name', 'Claude')
     )
     
     # Extract token usage if available
@@ -160,6 +162,7 @@ def api_send_prompt():
             'tokens_used': message.tokens_used,
             'duration_ms': message.duration_ms,
             'is_error': message.is_error,
+            'model_name': message.model_name,
             'created_at': message.created_at.isoformat()
         })
         
@@ -188,6 +191,7 @@ def api_get_messages(session_id):
         'tokens_used': m.tokens_used,
         'duration_ms': m.duration_ms,
         'is_error': m.is_error,
+        'model_name': m.model_name,
         'created_at': m.created_at.isoformat()
     } for m in messages])
 

@@ -75,6 +75,7 @@ class Message(db.Model):
     output_tokens = db.Column(db.Integer, default=0)
     duration_ms = db.Column(db.Integer, default=0)
     is_error = db.Column(db.Boolean, default=False)
+    model_name = db.Column(db.String(100), default='Claude')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     def __repr__(self):

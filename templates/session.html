@@ -65,7 +65,7 @@
                                     </div>
                                     <div class="card-footer p-2 {% if message.is_error %}bg-danger border-0{% else %}bg-light border-0{% endif %}">
                                         <small class="{% if message.is_error %}text-white-50{% else %}text-muted{% endif %}">
-                                            <i class="fas fa-robot"></i> Claude - 
+                                            <i class="fas fa-robot"></i> {{ message.model_name or 'Claude' }} - 
                                             {{ message.created_at.strftime('%H:%M') }}
                                             {% if message.cost_usd > 0 %}
                                                 | ${{ "%.4f"|format(message.cost_usd) }}
