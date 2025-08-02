@@ -103,7 +103,7 @@
                     <div class="mb-3">
                         <label for="prompt" class="form-label">Message to Claude</label>
                         <textarea class="form-control" id="prompt" name="prompt" rows="4" 
-                                  placeholder="Type your message to Claude here..." required></textarea>
+                                  placeholder="Type your message to Claude here... (Ctrl+Enter to send)" required></textarea>
                     </div>
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="text-muted">
@@ -159,9 +159,29 @@ document.getElementById('promptForm').addEventListener('submit', function(e) {
 
 // Keyboard shortcut (Ctrl+Enter to submit)
 document.getElementById('prompt').addEventListener('keydown', function(e) {
-    if (e.ctrlKey && e.key === 'Enter') {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
-        document.getElementById('promptForm').submit();
+        
+        const textarea = this;
+        const form = document.getElementById('promptForm');
+        const button = document.getElementById('sendButton');
+        
+        // Check if textarea has content
+        if (textarea.value.trim() === '') {
+            return;
+        }
+        
+        // Check if form is already being submitted
+        if (button.disabled) {
+            return;
+        }
+        
+        // Trigger the same submit logic as clicking the button
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+        
+        // Submit the form
+        form.submit();
     }
 });
 </script>
