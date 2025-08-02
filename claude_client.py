@@ -3,7 +3,9 @@ import json
 import os
 import logging
 import re
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, Generator, Tuple
+import threading
+import queue
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +52,144 @@ class ClaudeClient:
             return 'Claude Sonnet'
         
         return 'Claude'
+    
+    def execute_prompt_streaming(self, prompt: str, working_directory: Optional[str] = None) -> Generator[Dict[str, Any], None, None]:
+        """
+        Execute a prompt using Claude CLI with streaming JSON output
+        
+        Args:
+            prompt: The prompt to send to Claude
+            working_directory: Optional directory to run the command from
+            
+        Yields:
+            Dictionary containing streaming Claude responses and metadata
+        """
+        try:
+            # Prepare the command for streaming
+            cmd = [self.claude_cli_path, '-p', '--output-format', 'stream-json', '--verbose']
+            
+            # Set working directory if provided
+            env = os.environ.copy()
+            cwd = working_directory if working_directory else None
+            
+            # Execute the command
+            process = subprocess.Popen(
+                cmd,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                cwd=cwd,
+                env=env,
+                bufsize=1,  # Line buffered
+                universal_newlines=True
+            )
+            
+            # Send the prompt
+            process.stdin.write(prompt)
+            process.stdin.close()
+            
+            # Variables to track state
+            full_response = ""
+            session_id = None
+            model_name = "Claude"
+            total_cost = 0.0
+            usage_info = {}
+            duration_ms = 0
+            
+            # Read streaming output line by line
+            for line in process.stdout:
+                line = line.strip()
+                if not line:
+                    continue
+                
+                try:
+                    data = json.loads(line)
+                    
+                    if data.get('type') == 'system' and data.get('subtype') == 'init':
+                        # System initialization
+                        session_id = data.get('session_id')
+                        yield {
+                            'type': 'init',
+                            'session_id': session_id,
+                            'status': 'started'
+                        }
+                    
+                    elif data.get('type') == 'assistant':
+                        # Assistant message chunk
+                        message = data.get('message', {})
+                        content = message.get('content', [])
+                        
+                        if content and len(content) > 0 and content[0].get('type') == 'text':
+                            chunk_text = content[0].get('text', '')
+                            full_response = chunk_text  # Stream-json gives full text, not incremental
+                            
+                            # Extract model name
+                            if message.get('model'):
+                                model_name = self._format_model_name(message['model'])
+                            
+                            yield {
+                                'type': 'content',
+                                'content': chunk_text,
+                                'full_response': full_response,
+                                'model_name': model_name
+                            }
+                    
+                    elif data.get('type') == 'result':
+                        # Final result
+                        total_cost = data.get('total_cost_usd', 0.0)
+                        usage_info = data.get('usage', {})
+                        duration_ms = data.get('duration_ms', 0)
+                        
+                        yield {
+                            'type': 'complete',
+                            'result': data.get('result', full_response),
+                            'cost_usd': total_cost,
+                            'duration_ms': duration_ms,
+                            'usage': usage_info,
+                            'model_name': model_name,
+                            'session_id': session_id,
+                            'is_error': data.get('is_error', False)
+                        }
+                        
+                except json.JSONDecodeError as e:
+                    logger.warning(f"Failed to parse streaming JSON line: {line[:100]}... Error: {e}")
+                    continue
+            
+            # Wait for process to complete
+            return_code = process.wait()
+            
+            if return_code != 0:
+                stderr_output = process.stderr.read()
+                logger.error(f"Claude CLI streaming error: {stderr_output}")
+                yield {
+                    'type': 'error',
+                    'error_message': stderr_output,
+                    'is_error': True,
+                    'model_name': model_name
+                }
+                
+        except Exception as e:
+            logger.error(f"Unexpected error in streaming execution: {str(e)}")
+            yield {
+                'type': 'error',
+                'error_message': f"Unexpected error: {str(e)}",
+                'is_error': True,
+                'model_name': 'Claude'
+            }
+    
+    def _format_model_name(self, model_id: str) -> str:
+        """Format model ID into a readable name"""
+        if 'claude-sonnet-4' in model_id:
+            return 'Claude Sonnet 4'
+        elif 'claude-sonnet' in model_id:
+            return 'Claude Sonnet'
+        elif 'claude-haiku' in model_id:
+            return 'Claude Haiku'
+        elif 'claude-opus' in model_id:
+            return 'Claude Opus'
+        else:
+            return 'Claude'
     
     def execute_prompt(self, prompt: str, working_directory: Optional[str] = None) -> Dict[str, Any]:
         """
