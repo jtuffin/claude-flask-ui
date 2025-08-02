@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Claude Web Interface - Home{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto text-center">
+        <h1 class="display-4 mb-4">
+            <i class="fas fa-robot text-primary"></i>
+            Claude Web Interface
+        </h1>
+        <p class="lead">
+            A web-based interface for interacting with Claude CLI, featuring project management,
+            session tracking, and conversation history.
+        </p>
+        
+        <div class="row mt-5">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-folder fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Project Management</h5>
+                        <p class="card-text">Organize your work into projects with dedicated directories and settings.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-comments fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">Session Tracking</h5>
+                        <p class="card-text">Maintain conversation history and context across multiple Claude sessions.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-line fa-3x text-info mb-3"></i>
+                        <h5 class="card-title">Usage Analytics</h5>
+                        <p class="card-text">Track costs, token usage, and performance metrics for your Claude interactions.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if not current_user.is_authenticated %}
+        <div class="mt-5">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg me-3">
+                <i class="fas fa-user-plus"></i> Get Started
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if current_user.is_authenticated %}
+<div class="row mt-5">
+    <div class="col-md-12">
+        <div class="text-center">
+            <h3>Welcome back, {{ current_user.username }}!</h3>
+            <p class="text-muted">Ready to continue your work with Claude?</p>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

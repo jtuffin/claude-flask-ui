@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}New Session - {{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-plus"></i> New Claude Session
+                </h4>
+                <small class="text-muted">Project: {{ project.name }}</small>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Session Name</label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="Session {{ project.sessions|length + 1 }}" required>
+                        <div class="form-text">Give this session a descriptive name.</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('projects.view_project', project_id=project.id) }}" 
+                           class="btn btn-secondary me-md-2">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-comments"></i> Create Session
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }} - Claude Web Interface{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h2>
+                    <i class="fas fa-folder"></i> {{ project.name }}
+                </h2>
+                {% if project.description %}
+                    <p class="text-muted">{{ project.description }}</p>
+                {% endif %}
+                {% if project.directory_path %}
+                    <p class="text-muted">
+                        <i class="fas fa-folder"></i> {{ project.directory_path }}
+                    </p>
+                {% endif %}
+            </div>
+            <div class="btn-group" role="group">
+                <a href="{{ url_for('claude.new_session', project_id=project.id) }}" class="btn btn-success">
+                    <i class="fas fa-plus"></i> New Session
+                </a>
+                <a href="{{ url_for('projects.edit_project', project_id=project.id) }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <button type="button" class="btn btn-outline-danger" onclick="deleteProject()">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-comments"></i> Claude Sessions
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if sessions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Session Name</th>
+                                    <th>Created</th>
+                                    <th>Last Active</th>
+                                    <th>Messages</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for session in sessions %}
+                                    <tr>
+                                        <td>
+                                            <a href="{{ url_for('claude.view_session', session_id=session.id) }}" class="text-decoration-none">
+                                                {{ session.name }}
+                                            </a>
+                                        </td>
+                                        <td>{{ session.created_at.strftime('%m/%d/%Y %H:%M') }}</td>
+                                        <td>{{ session.last_active.strftime('%m/%d/%Y %H:%M') }}</td>
+                                        <td>{{ session.messages|length }}</td>
+                                        <td>
+                                            <a href="{{ url_for('claude.view_session', session_id=session.id) }}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-comments fa-3x mb-3"></i>
+                        <h5>No Sessions Yet</h5>
+                        <p>Start your first Claude session for this project.</p>
+                        <a href="{{ url_for('claude.new_session', project_id=project.id) }}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Create First Session
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Project</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the project "<strong>{{ project.name }}</strong>"?</p>
+                <p class="text-danger">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    This action cannot be undone. All sessions and messages will be permanently deleted.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="POST" action="{{ url_for('projects.delete_project', project_id=project.id) }}" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Delete Project
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function deleteProject() {
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}New Project - Claude Web Interface{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-plus"></i> Create New Project
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Project Name *</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                        <div class="form-text">Choose a descriptive name for your project.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                        <div class="form-text">Optional description of what this project is about.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="directory_path" class="form-label">Working Directory</label>
+                        <input type="text" class="form-control" id="directory_path" name="directory_path" 
+                               placeholder="e.g., ~/projects/my-project">
+                        <div class="form-text">
+                            Optional path where Claude should run commands. 
+                            Directory will be created if it doesn't exist.
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('projects.list_projects') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Create Project
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
