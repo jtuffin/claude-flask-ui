@@ -60,12 +60,15 @@ def send_prompt(session_id):
         flash('Prompt cannot be empty.', 'error')
         return redirect(url_for('claude.view_session', session_id=session_id))
     
+    # Get skip permissions flag
+    skip_permissions = request.form.get('skip_permissions', 'false').lower() == 'true'
+    
     # Initialize Claude client
     claude_client = ClaudeClient(current_app.config.get('CLAUDE_CLI_PATH', 'claude'))
     
     # Execute prompt
     working_dir = session.project.get_full_path()
-    response = claude_client.execute_prompt(prompt, working_dir)
+    response = claude_client.execute_prompt(prompt, working_dir, skip_permissions)
     
     # Create message record
     message = Message(
@@ -238,6 +241,7 @@ def api_stream_prompt():
     working_dir = session.project.get_full_path()
     session_id_val = session.id
     prompt_text = data['prompt']
+    skip_permissions = data.get('skip_permissions', False)
     
     def generate():
         """Generator function for SSE streaming"""
@@ -254,7 +258,7 @@ def api_stream_prompt():
             message = None
             
             try:
-                for chunk in claude_client.execute_prompt_streaming(prompt_text, working_dir):
+                for chunk in claude_client.execute_prompt_streaming(prompt_text, working_dir, skip_permissions):
                     chunk_type = chunk.get('type')
                     
                     if chunk_type == 'init':

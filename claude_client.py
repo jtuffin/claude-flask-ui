@@ -53,13 +53,14 @@ class ClaudeClient:
         
         return 'Claude'
     
-    def execute_prompt_streaming(self, prompt: str, working_directory: Optional[str] = None) -> Generator[Dict[str, Any], None, None]:
+    def execute_prompt_streaming(self, prompt: str, working_directory: Optional[str] = None, skip_permissions: bool = False) -> Generator[Dict[str, Any], None, None]:
         """
         Execute a prompt using Claude CLI with streaming JSON output
         
         Args:
             prompt: The prompt to send to Claude
             working_directory: Optional directory to run the command from
+            skip_permissions: Whether to skip permission checks
             
         Yields:
             Dictionary containing streaming Claude responses and metadata
@@ -67,6 +68,9 @@ class ClaudeClient:
         try:
             # Prepare the command for streaming
             cmd = [self.claude_cli_path, '-p', '--output-format', 'stream-json', '--verbose']
+            
+            if skip_permissions:
+                cmd.append('--dangerously-skip-permissions')
             
             # Set working directory if provided
             env = os.environ.copy()
@@ -191,13 +195,14 @@ class ClaudeClient:
         else:
             return 'Claude'
     
-    def execute_prompt(self, prompt: str, working_directory: Optional[str] = None) -> Dict[str, Any]:
+    def execute_prompt(self, prompt: str, working_directory: Optional[str] = None, skip_permissions: bool = False) -> Dict[str, Any]:
         """
         Execute a prompt using Claude CLI with JSON output
         
         Args:
             prompt: The prompt to send to Claude
             working_directory: Optional directory to run the command from
+            skip_permissions: Whether to skip permission checks
             
         Returns:
             Dictionary containing Claude's response and metadata
@@ -205,6 +210,9 @@ class ClaudeClient:
         try:
             # Prepare the command
             cmd = [self.claude_cli_path, '-p', '--output-format', 'json']
+            
+            if skip_permissions:
+                cmd.append('--dangerously-skip-permissions')
             
             # Set working directory if provided
             env = os.environ.copy()

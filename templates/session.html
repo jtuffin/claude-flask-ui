@@ -100,6 +100,7 @@
         <div class="card">
             <div class="card-body">
                 <form method="POST" action="{{ url_for('claude.send_prompt', session_id=session.id) }}" id="promptForm">
+                    <input type="hidden" id="skipPermissionsHidden" name="skip_permissions" value="false">
                     <div class="mb-3">
                         <label for="prompt" class="form-label">Message to Claude</label>
                         <textarea class="form-control" id="prompt" name="prompt" rows="4" 
@@ -121,6 +122,12 @@
                                 <input class="form-check-input" type="checkbox" id="useStreaming" checked>
                                 <label class="form-check-label" for="useStreaming">
                                     <small>Live streaming</small>
+                                </label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="skipPermissions">
+                                <label class="form-check-label" for="skipPermissions">
+                                    <small class="text-warning">Dangerously skip permissions</small>
                                 </label>
                             </div>
                             <button type="submit" class="btn btn-primary" id="sendButton">
@@ -248,7 +255,7 @@ function showStreamingError(errorMessage, modelName = 'Claude') {
 }
 
 // Handle streaming response
-function handleStreaming(prompt) {
+function handleStreaming(prompt, skipPermissions = false) {
     // Add user message and streaming placeholder
     const messagesContainer = document.getElementById('messages-container');
     messagesContainer.insertAdjacentHTML('beforeend', createUserMessage(prompt));
@@ -262,7 +269,8 @@ function handleStreaming(prompt) {
         },
         body: JSON.stringify({
             prompt: prompt,
-            session_id: SESSION_ID
+            session_id: SESSION_ID,
+            skip_permissions: skipPermissions
         })
     });
     
@@ -274,7 +282,8 @@ function handleStreaming(prompt) {
         },
         body: JSON.stringify({
             prompt: prompt,
-            session_id: SESSION_ID
+            session_id: SESSION_ID,
+            skip_permissions: skipPermissions
         })
     }).then(response => {
         const reader = response.body.getReader();
@@ -374,6 +383,7 @@ document.getElementById('promptForm').addEventListener('submit', function(e) {
     const textarea = document.getElementById('prompt');
     const button = document.getElementById('sendButton');
     const useStreaming = document.getElementById('useStreaming').checked;
+    const skipPermissions = document.getElementById('skipPermissions').checked;
     
     if (textarea.value.trim() === '') {
         e.preventDefault();
@@ -393,9 +403,12 @@ document.getElementById('promptForm').addEventListener('submit', function(e) {
         button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Streaming...';
         
         // Handle streaming
-        handleStreaming(textarea.value.trim());
+        handleStreaming(textarea.value.trim(), skipPermissions);
     } else {
         // Allow normal form submission for non-streaming
+        // Update hidden field for skip permissions
+        document.getElementById('skipPermissionsHidden').value = skipPermissions ? 'true' : 'false';
+        
         button.disabled = true;
         button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
     }
